@@ -2,6 +2,7 @@
 .github
 .gitignore
 .distignore
+CHANGELOG.md
 node_modules
 vendor
 .DS_Store

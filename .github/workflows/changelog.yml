@@ -1,0 +1,157 @@
+name: Update Changelog
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - CHANGELOG.md
+      - readme.txt
+      - .github/workflows/changelog.yml
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Optional SemVer release version (e.g. 1.0.1) to promote [Unreleased] into CHANGELOG.md and readme.txt'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-changelog:
+    if: "!contains(github.event.head_commit.message, 'chore(changelog):')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update CHANGELOG.md and readme.txt
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          RELEASE_VERSION: ${{ github.event.inputs.release_version }}
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const { execSync } = require('child_process');
+
+          const changelogPath = 'CHANGELOG.md';
+          let changelog = fs.existsSync(changelogPath)
+            ? fs.readFileSync(changelogPath, 'utf8')
+            : '# Changelog\n\n## [Unreleased]\n';
+
+          if (!changelog.includes('## [Unreleased]')) {
+            changelog = changelog.replace(/(^# Changelog[^\n]*\n+)/, '$1## [Unreleased]\n\n');
+          }
+
+          const before = process.env.BEFORE_SHA || '';
+          const after = process.env.AFTER_SHA || 'HEAD';
+          const range = before && !/^0+$/.test(before) ? `${before}..${after}` : '-n 10';
+          const rawLog = execSync(
+            `git log ${range} --no-merges --pretty=format:"%H%x09%s"`,
+            { encoding: 'utf8' }
+          ).trim();
+
+          const sections = { Added: [], Fixed: [], Changed: [] };
+          if (rawLog) {
+            for (const line of rawLog.split('\n')) {
+              const [hash, subject] = line.split('\t');
+              if (!hash || !subject || subject.startsWith('chore(changelog):')) continue;
+              const shortSha = hash.slice(0, 7);
+              if (changelog.includes(`(${shortSha})`)) continue;
+
+              const match = subject.match(/^([a-zA-Z]+)(?:\([^)]+\))?!?:\s*(.+)$/);
+              const type = match ? match[1].toLowerCase() : 'chore';
+              const desc = match ? match[2].trim() : subject.trim();
+              const bullet = `- ${desc} (\`${shortSha}\`)`;
+
+              if (type === 'feat') sections.Added.push(bullet);
+              else if (type === 'fix') sections.Fixed.push(bullet);
+              else if (['perf', 'security', 'refactor', 'docs'].includes(type)) sections.Changed.push(bullet);
+            }
+          }
+
+          const unreleasedRegex = /(## \[Unreleased\]\n)([\s\S]*?)(?=\n## \[|$)/;
+          const matchUnreleased = changelog.match(unreleasedRegex);
+          let body = matchUnreleased ? matchUnreleased[2].trim() : '';
+
+          for (const [heading, items] of Object.entries(sections)) {
+            if (items.length === 0) continue;
+            const secRegex = new RegExp(`(### ${heading}\\n)([\\s\\S]*?)(?=\\n### |$)`);
+            const secMatch = body.match(secRegex);
+            if (secMatch) {
+              const merged = `${secMatch[1]}${items.join('\n')}\n${secMatch[2].trim()}`.trim();
+              body = body.replace(secRegex, () => merged);
+            } else {
+              const block = `### ${heading}\n${items.join('\n')}`;
+              body = body ? `${body}\n\n${block}` : block;
+            }
+          }
+
+          changelog = changelog.replace(
+            unreleasedRegex,
+            () => (body ? `## [Unreleased]\n\n${body}\n` : `## [Unreleased]\n`)
+          );
+
+          const releaseVer = (process.env.RELEASE_VERSION || '').trim().replace(/^v/, '');
+          if (releaseVer && /^\d+\.\d+\.\d+/.test(releaseVer) && !changelog.includes(`## [${releaseVer}]`)) {
+            const today = new Date().toISOString().slice(0, 10);
+            const relBody = body || '### Changed\n- Maintenance and stability release.';
+            changelog = changelog.replace(
+              unreleasedRegex,
+              () => `## [Unreleased]\n\n## [${releaseVer}] - ${today}\n\n${relBody}\n`
+            );
+
+            if (fs.existsSync('readme.txt')) {
+              let readme = fs.readFileSync('readme.txt', 'utf8');
+              readme = readme.replace(/^Stable tag:\s*.+$/m, () => `Stable tag: ${releaseVer}`);
+              const wpBullets = relBody
+                .replace(/^### .+$/gm, '')
+                .split('\n')
+                .map((l) => l.trim())
+                .filter((l) => l.startsWith('- '))
+                .map((l) => `* ${l.slice(2)}`)
+                .join('\n');
+              const wpSection = `== Changelog ==\n\n= ${releaseVer} =\n${wpBullets || '* Maintenance release.'}`;
+              readme = readme.replace(/== Changelog ==/, () => wpSection);
+              fs.writeFileSync('readme.txt', readme);
+            }
+
+            for (const f of ['funnel-capi.php', 'funnel-capi-pro.php']) {
+              if (fs.existsSync(f)) {
+                let php = fs.readFileSync(f, 'utf8');
+                php = php.replace(/(\* Version:\s+)[^\n]+/, `$1${releaseVer}`);
+                php = php.replace(/(define\(\s*'(?:FCAPI_VERSION|FCAPI_PRO_VERSION)',\s*')[^']+'/, `$1${releaseVer}'`);
+                fs.writeFileSync(f, php);
+              }
+            }
+
+            if (fs.existsSync('package.json')) {
+              const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+              pkg.version = releaseVer;
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            }
+          }
+
+          fs.writeFileSync(changelogPath, changelog.replace(/\n{3,}/g, '\n\n'));
+          EOF
+
+      - name: Commit updated changelog
+        run: |
+          if [ -n "$(git status --porcelain CHANGELOG.md readme.txt package.json funnel-capi.php funnel-capi-pro.php 2>/dev/null)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add CHANGELOG.md readme.txt package.json
+            git add funnel-capi.php 2>/dev/null || true
+            git add funnel-capi-pro.php 2>/dev/null || true
+            git commit -m "chore(changelog): update changelog [skip ci]"
+            git push
+          fi

@@ -1,0 +1,19 @@
+{
+  "name": "funnel-capi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FunnelCAPI — Lightweight BYOK Meta Pixel & Conversions API tracking for WooCommerce.",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "wp-scripts build src/admin/index.js --output-path=build",
+    "start": "wp-scripts start src/admin/index.js --output-path=build",
+    "lint:js": "wp-scripts lint-js src assets/js",
+    "check:size": "node -e \"const fs=require('fs'),zlib=require('zlib');const gz=zlib.gzipSync(fs.readFileSync('assets/js/tracker.js'));console.log('tracker.js gzip:',gz.length,'bytes');if(gz.length>=3072){console.error('Exceeds 3 KB gzip budget');process.exit(1)}\""
+  },
+  "dependencies": {
+    "@wordpress/element": "^10.4.1"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^38.0.1"
+  }
+}

@@ -139,7 +139,7 @@ class FCAPI_Orders {
 
 		if ( null !== $existing ) {
 			$order->update_meta_data( self::META_TRACKED, 1 );
-			$order->save();
+			self::persist_order_meta( $order );
 			return false;
 		}
 
@@ -163,7 +163,7 @@ class FCAPI_Orders {
 		);
 
 		$order->update_meta_data( self::META_TRACKED, 1 );
-		$order->save();
+		self::persist_order_meta( $order );
 
 		$content_ids = array();
 		foreach ( $order->get_items() as $item ) {
@@ -234,7 +234,7 @@ class FCAPI_Orders {
 		}
 
 		$order->update_meta_data( '_fcapi_pixel_sent', 1 );
-		$order->save();
+		self::persist_order_meta( $order );
 
 		return array(
 			'event_name' => 'Purchase',
@@ -246,5 +246,18 @@ class FCAPI_Orders {
 				'content_ids'  => $content_ids,
 			),
 		);
+	}
+
+	/**
+	 * Saves updated order metadata without re-running full order save during status transitions.
+	 *
+	 * @param mixed $order WC_Order-compatible object.
+	 */
+	private static function persist_order_meta( mixed $order ): void {
+		if ( method_exists( $order, 'save_meta_data' ) ) {
+			$order->save_meta_data();
+		} elseif ( method_exists( $order, 'save' ) ) {
+			$order->save();
+		}
 	}
 }

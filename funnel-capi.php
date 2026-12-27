@@ -7,7 +7,7 @@
  * Requires PHP:      8.2
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.5
- * WC tested up to:   9.5
+ * WC tested up to:   11.4
  * Author:            Rahul D Sarker
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,9 +55,9 @@ add_action(
 		add_action( 'init', array( 'FCAPI_Attribution', 'capture_landing_params' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( 'FCAPI_Frontend', 'enqueue_tracker' ) );
 		add_action( 'woocommerce_thankyou', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
-		add_action( 'woocommerce_payment_complete', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
-		add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
-		add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
+		add_action( 'woocommerce_payment_complete', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
+		add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
+		add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
 		add_action( 'rest_api_init', array( 'FCAPI_REST', 'register_routes' ) );
 
 		add_action(

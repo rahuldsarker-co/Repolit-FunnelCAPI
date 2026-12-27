@@ -43,7 +43,7 @@ Uncompiled React/JavaScript source files for the WP Admin interface live inside 
 
 == Installation ==
 
-1. Upload the `funnel-capi` folder to `/wp-content/plugins/` or install via the WordPress Plugins screen.
+1. Upload the `funnelcapi` folder to `/wp-content/plugins/` or install via the WordPress Plugins screen.
 2. Activate the plugin (requires WordPress 6.5+ and PHP 8.2+; WooCommerce 8.5+ is optional).
 3. Open **WooCommerce > FunnelCAPI** (or **Settings > FunnelCAPI** without WooCommerce), enter your Meta Pixel ID and CAPI Access Token, and click **Send Test Event**.
 

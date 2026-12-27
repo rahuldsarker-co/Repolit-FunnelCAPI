@@ -200,7 +200,7 @@ class FCAPI_CAPI {
 				'status'        => 'failed',
 				'http_code'     => 0,
 				'fbtrace_id'    => '',
-				'error_message' => __( 'Meta Pixel ID and CAPI Access Token are required.', 'funnel-capi' ),
+				'error_message' => __( 'Meta Pixel ID and CAPI Access Token are required.', 'funnelcapi' ),
 			);
 		}
 

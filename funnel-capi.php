@@ -12,7 +12,7 @@
  * Author URI:        https://repolit.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       funnel-capi
+ * Text Domain:       funnelcapi
  * Domain Path:       /languages
  *
  * @package FunnelCAPI
@@ -74,8 +74,8 @@ add_action(
 				if ( $has_woo ) {
 					add_submenu_page(
 						'woocommerce',
-						__( 'FunnelCAPI', 'funnel-capi' ),
-						__( 'FunnelCAPI', 'funnel-capi' ),
+						__( 'FunnelCAPI', 'funnelcapi' ),
+						__( 'FunnelCAPI', 'funnelcapi' ),
 						'manage_woocommerce',
 						'funnel-capi',
 						static function () {
@@ -86,8 +86,8 @@ add_action(
 				}
 
 				add_options_page(
-					__( 'FunnelCAPI', 'funnel-capi' ),
-					__( 'FunnelCAPI', 'funnel-capi' ),
+					__( 'FunnelCAPI', 'funnelcapi' ),
+					__( 'FunnelCAPI', 'funnelcapi' ),
 					'manage_options',
 					'funnel-capi',
 					static function () {
@@ -129,25 +129,25 @@ add_action(
 				);
 
 				if ( function_exists( 'wp_set_script_translations' ) ) {
-					wp_set_script_translations( 'fcapi-admin', 'funnel-capi', FCAPI_DIR . 'languages' );
+					wp_set_script_translations( 'fcapi-admin', 'funnelcapi', FCAPI_DIR . 'languages' );
 				}
 
 				$default_tabs = array(
 					array(
 						'id'    => 'setup',
-						'label' => __( 'Setup', 'funnel-capi' ),
+						'label' => __( 'Setup', 'funnelcapi' ),
 					),
 					array(
 						'id'    => 'summary',
-						'label' => __( '7-Day Summary', 'funnel-capi' ),
+						'label' => __( '7-Day Summary', 'funnelcapi' ),
 					),
 					array(
 						'id'    => 'logs',
-						'label' => __( 'Dispatch Logs', 'funnel-capi' ),
+						'label' => __( 'Dispatch Logs', 'funnelcapi' ),
 					),
 					array(
 						'id'    => 'free-vs-pro',
-						'label' => __( 'Free vs Pro', 'funnel-capi' ),
+						'label' => __( 'Free vs Pro', 'funnelcapi' ),
 					),
 				);
 

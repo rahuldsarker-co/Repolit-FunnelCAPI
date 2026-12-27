@@ -33,8 +33,8 @@ class FCAPI_Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'FunnelCAPI Tracking', 'funnel-capi' ),
-				'description' => __( 'Read-only Meta Pixel and Conversions API diagnostics for WooCommerce.', 'funnel-capi' ),
+				'label'       => __( 'FunnelCAPI Tracking', 'funnelcapi' ),
+				'description' => __( 'Read-only Meta Pixel and Conversions API diagnostics for WooCommerce.', 'funnelcapi' ),
 			)
 		);
 	}
@@ -50,8 +50,8 @@ class FCAPI_Abilities {
 		wp_register_ability(
 			'funnel-capi/summary',
 			array(
-				'label'                 => __( 'Get 7-Day Funnel Summary', 'funnel-capi' ),
-				'description'           => __( 'Returns aggregated 7-day WooCommerce event counts (PageView, ViewContent, AddToCart, InitiateCheckout, Purchase).', 'funnel-capi' ),
+				'label'                 => __( 'Get 7-Day Funnel Summary', 'funnelcapi' ),
+				'description'           => __( 'Returns aggregated 7-day WooCommerce event counts (PageView, ViewContent, AddToCart, InitiateCheckout, Purchase).', 'funnelcapi' ),
 				'category'              => self::CATEGORY,
 				'required_capabilities' => array( 'manage_woocommerce' ),
 				'permission_callback'   => array( 'FCAPI_REST', 'can_manage_woocommerce' ),
@@ -84,8 +84,8 @@ class FCAPI_Abilities {
 		wp_register_ability(
 			'funnel-capi/dispatch-status',
 			array(
-				'label'                 => __( 'Get Recent Dispatch Health', 'funnel-capi' ),
-				'description'           => __( 'Returns recent Conversions API dispatch log status without exposing raw access tokens.', 'funnel-capi' ),
+				'label'                 => __( 'Get Recent Dispatch Health', 'funnelcapi' ),
+				'description'           => __( 'Returns recent Conversions API dispatch log status without exposing raw access tokens.', 'funnelcapi' ),
 				'category'              => self::CATEGORY,
 				'required_capabilities' => array( 'manage_woocommerce' ),
 				'permission_callback'   => array( 'FCAPI_REST', 'can_manage_woocommerce' ),

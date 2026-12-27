@@ -1,5 +1,5 @@
 === FunnelCAPI ===
-Contributors: rahuldevsarker
+Contributors: repolit
 Tags: woocommerce, meta pixel, conversions api, tracking, analytics
 Requires at least: 6.5
 Tested up to: 7.2

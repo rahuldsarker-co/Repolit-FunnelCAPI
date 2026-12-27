@@ -32,8 +32,10 @@ require_once FCAPI_DIR . 'includes/class-fcapi-capi.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-orders.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-frontend.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-rest.php';
+require_once FCAPI_DIR . 'includes/class-fcapi-abilities.php';
 
 register_activation_hook( __FILE__, array( 'FCAPI_Installer', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'FCAPI_Installer', 'deactivate' ) );
 
 add_action(
 	'before_woocommerce_init',
@@ -61,6 +63,7 @@ add_action(
 		add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
 		add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
 		add_action( 'rest_api_init', array( 'FCAPI_REST', 'register_routes' ) );
+		FCAPI_Abilities::init();
 
 		add_action(
 			'admin_menu',
@@ -107,6 +110,10 @@ add_action(
 					$asset['version'],
 					true
 				);
+
+				if ( function_exists( 'wp_set_script_translations' ) ) {
+					wp_set_script_translations( 'fcapi-admin', 'funnel-capi', FCAPI_DIR . 'languages' );
+				}
 
 				$default_tabs = array(
 					array(

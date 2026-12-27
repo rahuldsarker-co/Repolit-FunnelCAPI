@@ -273,7 +273,7 @@ class FCAPI_CAPI {
 			$payload['test_event_code'] = sanitize_text_field( (string) $destination['test_event_code'] );
 		}
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$url,
 			array(
 				'timeout' => 10,

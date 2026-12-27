@@ -25,6 +25,16 @@ class FCAPI_Installer {
 	}
 
 	/**
+	 * Runs on plugin deactivation to unschedule recurring maintenance cron.
+	 */
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( self::PRUNE_HOOK );
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( FCAPI_CAPI::ASYNC_HOOK, array(), 'funnel-capi' );
+		}
+	}
+
+	/**
 	 * Runs on plugin load to ensure schema matches current version.
 	 */
 	public static function maybe_upgrade(): void {

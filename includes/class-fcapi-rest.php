@@ -38,6 +38,38 @@ class FCAPI_REST {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'update_settings' ),
 					'permission_callback' => array( __CLASS__, 'can_manage_woocommerce' ),
+					'args'                => array(
+						'pixel_id'           => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'access_token'       => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'clear_access_token' => array(
+							'type' => 'boolean',
+						),
+						'test_event_code'    => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'consent_required'   => array(
+							'type' => 'boolean',
+						),
+						'consent_cookie'     => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'consent_js_hook'    => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'purchase_statuses'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
 				),
 			)
 		);
@@ -59,6 +91,27 @@ class FCAPI_REST {
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'ingest_event' ),
 				'permission_callback' => array( __CLASS__, 'verify_public_origin' ),
+				'args'                => array(
+					'event_name'       => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'event_id'         => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'event_source_url' => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'esc_url_raw',
+					),
+					'event_value'      => array(
+						'type'    => 'number',
+						'minimum' => 0,
+					),
+					'custom_data'      => array(
+						'type' => 'object',
+					),
+				),
 			)
 		);
 

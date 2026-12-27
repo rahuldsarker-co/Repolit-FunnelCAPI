@@ -180,12 +180,28 @@
 	}
 
 	document.addEventListener( 'click', function ( e ) {
-		const btn =
-			e.target && e.target.closest
-				? e.target.closest(
-						'.add_to_cart_button[data-product_id], button[name="add-to-cart"]'
+		if ( ! e.target || ! e.target.closest ) {
+			return;
+		}
+		const custom = e.target.closest( '[data-fcapi-event]' );
+		if ( custom ) {
+			const evName = custom.getAttribute( 'data-fcapi-event' );
+			if ( evName ) {
+				track( evName, {
+					content_name: (
+						custom.getAttribute( 'data-fcapi-label' ) ||
+						custom.textContent ||
+						''
 					)
-				: null;
+						.trim()
+						.slice( 0, 64 ),
+				} );
+			}
+			return;
+		}
+		const btn = e.target.closest(
+			'.add_to_cart_button[data-product_id], button[name="add-to-cart"]'
+		);
 		if ( ! btn ) {
 			return;
 		}
@@ -198,6 +214,31 @@
 			} );
 		}
 	} );
+
+	if ( cfg.trackLeads ) {
+		document.addEventListener( 'submit', function ( e ) {
+			const f = e.target;
+			if ( ! f || f.tagName !== 'FORM' ) {
+				return;
+			}
+			if (
+				f.getAttribute( 'role' ) === 'search' ||
+				/search|login|comment|checkout|cart/i.test(
+					( f.id || '' ) + ' ' + ( f.className || '' )
+				)
+			) {
+				return;
+			}
+			const label =
+				f.getAttribute( 'aria-label' ) ||
+				f.getAttribute( 'name' ) ||
+				f.id ||
+				'WordPress Form';
+			track( 'Lead', {
+				content_name: String( label ).slice( 0, 64 ),
+			} );
+		} );
+	}
 
 	if ( window.fetch ) {
 		const origFetch = window.fetch;
@@ -230,5 +271,6 @@
 		};
 	}
 
+	window.fcapiTrack = track;
 	window.fcapiTracker = { version: '1.0.0', track };
 } )();

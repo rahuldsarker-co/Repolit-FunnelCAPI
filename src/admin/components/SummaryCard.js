@@ -1,16 +1,28 @@
 import { useEffect, useState, useCallback } from '@wordpress/element';
 
-const STEPS = [
+const WOO_STEPS = [
 	{ key: 'ViewContent', label: 'ViewContent' },
 	{ key: 'AddToCart', label: 'AddToCart' },
 	{ key: 'InitiateCheckout', label: 'InitiateCheckout' },
 	{ key: 'Purchase', label: 'Purchase' },
 ];
 
-export default function SummaryCard( { restUrl, nonce } ) {
+const LEAD_STEPS = [
+	{ key: 'PageView', label: 'PageView' },
+	{ key: 'Lead', label: 'Lead' },
+	{ key: 'Contact', label: 'Contact' },
+	{ key: 'CompleteRegistration', label: 'CompleteRegistration' },
+];
+
+export default function SummaryCard( {
+	restUrl,
+	nonce,
+	hasWooCommerce = true,
+} ) {
 	const [ counts, setCounts ] = useState( null );
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
+	const steps = hasWooCommerce ? WOO_STEPS : LEAD_STEPS;
 
 	const loadSummary = useCallback( async () => {
 		setLoading( true );
@@ -36,7 +48,7 @@ export default function SummaryCard( { restUrl, nonce } ) {
 	}, [ loadSummary ] );
 
 	const totalTracked = counts
-		? STEPS.reduce( ( sum, s ) => sum + ( counts[ s.key ] || 0 ), 0 )
+		? steps.reduce( ( sum, s ) => sum + ( counts[ s.key ] || 0 ), 0 )
 		: 0;
 
 	return (
@@ -47,8 +59,7 @@ export default function SummaryCard( { restUrl, nonce } ) {
 						7-Day Funnel Summary
 					</h2>
 					<p className="fcapi-subtitle">
-						Raw storefront and order event counts recorded over the
-						last 7 days.
+						Raw event counts recorded over the last 7 days.
 					</p>
 				</div>
 				<button
@@ -74,7 +85,7 @@ export default function SummaryCard( { restUrl, nonce } ) {
 			{ ! error && counts && (
 				<>
 					<div className="fcapi-stats">
-						{ STEPS.map( ( step ) => (
+						{ steps.map( ( step ) => (
 							<div key={ step.key } className="fcapi-stat">
 								<div className="fcapi-stat-label">
 									{ step.label }
@@ -86,10 +97,21 @@ export default function SummaryCard( { restUrl, nonce } ) {
 						) ) }
 					</div>
 					<p className="fcapi-footnote">
-						PageView events (7d):{ ' ' }
-						<strong>{ counts.PageView || 0 }</strong>
+						{ hasWooCommerce ? (
+							<>
+								PageView (7d):{ ' ' }
+								<strong>{ counts.PageView || 0 }</strong>{ ' ' }
+								&middot; Lead (7d):{ ' ' }
+								<strong>{ counts.Lead || 0 }</strong>
+							</>
+						) : (
+							<>
+								Tracked Lead &amp; PageView total:{ ' ' }
+								<strong>{ totalTracked }</strong>
+							</>
+						) }
 						{ totalTracked === 0
-							? ' — No product, cart, checkout, or purchase events recorded yet.'
+							? ' — No conversion events recorded yet.'
 							: '' }
 					</p>
 				</>

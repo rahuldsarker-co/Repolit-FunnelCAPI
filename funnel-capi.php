@@ -2,11 +2,10 @@
 /**
  * Plugin Name:       FunnelCAPI
  * Plugin URI:        https://repolit.com/products/funnel-capi
- * Description:       Lightweight BYOK Meta Pixel and Conversions API tracking with deterministic deduplication and local funnel visibility for WooCommerce.
+ * Description:       Lightweight BYOK Meta Pixel & Conversions API tracking for WordPress & WooCommerce with Lead form CAPI and deterministic deduplication.
  * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
- * Requires Plugins:  woocommerce
  * WC requires at least: 8.5
  * WC tested up to:   11.4
  * Author:            Rahul D Sarker
@@ -14,6 +13,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       funnel-capi
+ * Domain Path:       /languages
  *
  * @package FunnelCAPI
  */
@@ -30,6 +30,7 @@ require_once FCAPI_DIR . 'includes/class-fcapi-settings.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-attribution.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-capi.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-orders.php';
+require_once FCAPI_DIR . 'includes/class-fcapi-leads.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-frontend.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-rest.php';
 require_once FCAPI_DIR . 'includes/class-fcapi-abilities.php';
@@ -49,30 +50,45 @@ add_action(
 add_action(
 	'plugins_loaded',
 	static function () {
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			return;
-		}
+		$has_woo = class_exists( 'WooCommerce' );
 
 		FCAPI_Installer::maybe_upgrade();
 		add_action( FCAPI_Installer::PRUNE_HOOK, array( 'FCAPI_Installer', 'prune_dispatch_logs' ) );
 		add_action( FCAPI_CAPI::ASYNC_HOOK, array( 'FCAPI_CAPI', 'handle_async_dispatch' ), 10, 3 );
 		add_action( 'init', array( 'FCAPI_Attribution', 'capture_landing_params' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( 'FCAPI_Frontend', 'enqueue_tracker' ) );
-		add_action( 'woocommerce_thankyou', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
-		add_action( 'woocommerce_payment_complete', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
-		add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
-		add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
 		add_action( 'rest_api_init', array( 'FCAPI_REST', 'register_routes' ) );
+		FCAPI_Leads::init();
 		FCAPI_Abilities::init();
+
+		if ( $has_woo ) {
+			add_action( 'woocommerce_thankyou', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
+			add_action( 'woocommerce_payment_complete', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
+			add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
+			add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 9, 1 );
+		}
 
 		add_action(
 			'admin_menu',
-			static function () {
-				add_submenu_page(
-					'woocommerce',
+			static function () use ( $has_woo ) {
+				if ( $has_woo ) {
+					add_submenu_page(
+						'woocommerce',
+						__( 'FunnelCAPI', 'funnel-capi' ),
+						__( 'FunnelCAPI', 'funnel-capi' ),
+						'manage_woocommerce',
+						'funnel-capi',
+						static function () {
+							echo '<div class="wrap"><div id="fcapi-admin-root"></div></div>';
+						}
+					);
+					return;
+				}
+
+				add_options_page(
 					__( 'FunnelCAPI', 'funnel-capi' ),
 					__( 'FunnelCAPI', 'funnel-capi' ),
-					'manage_woocommerce',
+					'manage_options',
 					'funnel-capi',
 					static function () {
 						echo '<div class="wrap"><div id="fcapi-admin-root"></div></div>';
@@ -83,8 +99,9 @@ add_action(
 
 		add_action(
 			'admin_enqueue_scripts',
-			static function ( string $hook_suffix ) {
-				if ( 'woocommerce_page_funnel-capi' !== $hook_suffix ) {
+			static function ( string $hook_suffix ) use ( $has_woo ) {
+				$allowed_hooks = array( 'woocommerce_page_funnel-capi', 'settings_page_funnel-capi' );
+				if ( ! in_array( $hook_suffix, $allowed_hooks, true ) ) {
 					return;
 				}
 
@@ -138,12 +155,20 @@ add_action(
 					'fcapi-admin',
 					'fcapiAdmin',
 					array(
-						'restUrl'  => wp_make_link_relative( esc_url_raw( rest_url( FCAPI_REST::NAMESPACE ) ) ),
-						'nonce'    => wp_create_nonce( 'wp_rest' ),
-						'settings' => FCAPI_Settings::get_public(),
-						'tabs'     => apply_filters( 'fcapi_admin_tabs', $default_tabs ),
+						'restUrl'        => wp_make_link_relative( esc_url_raw( rest_url( FCAPI_REST::NAMESPACE ) ) ),
+						'nonce'          => wp_create_nonce( 'wp_rest' ),
+						'settings'       => FCAPI_Settings::get_public(),
+						'tabs'           => apply_filters( 'fcapi_admin_tabs', $default_tabs ),
+						'hasWooCommerce' => $has_woo,
 					)
 				);
+
+				/**
+				 * Fires after FunnelCAPI Core admin assets are enqueued.
+				 *
+				 * @param string $hook_suffix Current admin page hook suffix.
+				 */
+				do_action( 'fcapi_admin_enqueue_scripts', $hook_suffix );
 			}
 		);
 

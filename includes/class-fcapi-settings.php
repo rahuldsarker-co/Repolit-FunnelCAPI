@@ -32,6 +32,7 @@ class FCAPI_Settings {
 			'consent_required'  => false,
 			'consent_cookie'    => '',
 			'consent_js_hook'   => '',
+			'track_leads'       => true,
 			'purchase_statuses' => array( 'processing', 'completed' ),
 		);
 
@@ -49,6 +50,7 @@ class FCAPI_Settings {
 			'consent_required'    => (bool) $settings['consent_required'],
 			'consent_cookie'      => sanitize_text_field( (string) $settings['consent_cookie'] ),
 			'consent_js_hook'     => sanitize_text_field( (string) $settings['consent_js_hook'] ),
+			'track_leads'         => (bool) $settings['track_leads'],
 			'purchase_statuses'   => self::sanitize_purchase_statuses( $settings['purchase_statuses'] ),
 			'pixel_id_locked'     => $pixel_locked,
 			'access_token_locked' => $token_locked,
@@ -100,6 +102,7 @@ class FCAPI_Settings {
 			'consent_required'  => array_key_exists( 'consent_required', $input ) ? (bool) $input['consent_required'] : (bool) ( $existing['consent_required'] ?? false ),
 			'consent_cookie'    => isset( $input['consent_cookie'] ) ? sanitize_text_field( (string) $input['consent_cookie'] ) : sanitize_text_field( (string) ( $existing['consent_cookie'] ?? '' ) ),
 			'consent_js_hook'   => isset( $input['consent_js_hook'] ) ? sanitize_text_field( (string) $input['consent_js_hook'] ) : sanitize_text_field( (string) ( $existing['consent_js_hook'] ?? '' ) ),
+			'track_leads'       => array_key_exists( 'track_leads', $input ) ? (bool) $input['track_leads'] : (bool) ( $existing['track_leads'] ?? true ),
 			'purchase_statuses' => array_key_exists( 'purchase_statuses', $input ) ? self::sanitize_purchase_statuses( $input['purchase_statuses'] ) : self::sanitize_purchase_statuses( $existing['purchase_statuses'] ?? array( 'processing', 'completed' ) ),
 		);
 

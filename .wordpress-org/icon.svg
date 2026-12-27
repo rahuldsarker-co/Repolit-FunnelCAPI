@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" role="img" aria-label="FunnelCAPI icon">
+  <rect width="256" height="256" rx="48" fill="#0B0C10"/>
+  <rect x="44" y="74" width="168" height="108" rx="54" fill="#171923" stroke="#2D3242" stroke-width="4"/>
+  <circle cx="96" cy="128" r="16" fill="#F4F5F7"/>
+  <circle cx="160" cy="128" r="16" fill="#8FB8FF"/>
+  <circle cx="160" cy="128" r="28" fill="#8FB8FF" opacity="0.18"/>
+</svg>

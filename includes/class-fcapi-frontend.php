@@ -51,13 +51,14 @@ class FCAPI_Frontend {
 			'endpoint'        => wp_make_link_relative( esc_url_raw( rest_url( FCAPI_REST::NAMESPACE . '/event' ) ) ),
 			'nonce'           => wp_create_nonce( 'wp_rest' ),
 			'currency'        => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD',
+			'trackLeads'      => ! empty( $settings['track_leads'] ),
 			'consentRequired' => (bool) ( $consent_cfg['consentRequired'] ?? false ),
 			'consentCookie'   => (string) ( $consent_cfg['consentCookie'] ?? '' ),
 			'consentJsHook'   => (string) ( $consent_cfg['consentJsHook'] ?? '' ),
 			'blocked'         => (bool) ( $consent_cfg['blocked'] ?? false ),
 			'serverConsent'   => FCAPI_Attribution::has_consent(),
 			'pageEvent'       => self::get_page_event(),
-			'purchaseEvent'   => self::get_purchase_event(),
+			'purchaseEvent'   => class_exists( 'WooCommerce' ) ? self::get_purchase_event() : null,
 		);
 
 		wp_add_inline_script(

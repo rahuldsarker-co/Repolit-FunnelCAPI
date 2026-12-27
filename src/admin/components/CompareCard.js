@@ -1,5 +1,11 @@
 const FEATURES = [
 	{
+		name: 'WordPress Lead & Form CAPI',
+		detail: 'Contact Form 7, WPForms, Fluent, Gravity, Elementor & [data-fcapi-event]',
+		free: 'Included',
+		pro: 'Included',
+	},
+	{
 		name: 'Meta Pixel & CAPI Events',
 		detail: 'PageView, ViewContent, AddToCart, InitiateCheckout, Purchase',
 		free: 'Included',

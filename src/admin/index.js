@@ -26,7 +26,9 @@ function App() {
 					<div>
 						<h1 className="fcapi-title">FunnelCAPI</h1>
 						<p className="fcapi-subtitle">
-							Meta Pixel &amp; Conversions API for WooCommerce
+							{ config.hasWooCommerce
+								? 'Meta Pixel & Conversions API for WordPress & WooCommerce'
+								: 'Meta Pixel & Conversions API for WordPress' }
 						</p>
 					</div>
 					<div className="fcapi-meta-pills">
@@ -72,6 +74,7 @@ function App() {
 					initialSettings={ settingsState }
 					restUrl={ config.restUrl || '' }
 					nonce={ config.nonce || '' }
+					hasWooCommerce={ Boolean( config.hasWooCommerce ) }
 					onSaved={ setSettingsState }
 				/>
 			) }
@@ -80,6 +83,7 @@ function App() {
 				<SummaryCard
 					restUrl={ config.restUrl || '' }
 					nonce={ config.nonce || '' }
+					hasWooCommerce={ Boolean( config.hasWooCommerce ) }
 				/>
 			) }
 

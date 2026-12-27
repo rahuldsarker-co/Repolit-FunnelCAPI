@@ -4,6 +4,7 @@ export default function SetupCard( {
 	initialSettings,
 	restUrl,
 	nonce,
+	hasWooCommerce = true,
 	onSaved,
 } ) {
 	const [ pixelId, setPixelId ] = useState( initialSettings.pixel_id || '' );
@@ -22,6 +23,11 @@ export default function SetupCard( {
 	);
 	const [ consentJsHook, setConsentJsHook ] = useState(
 		initialSettings.consent_js_hook || ''
+	);
+	const [ trackLeads, setTrackLeads ] = useState(
+		initialSettings.track_leads !== undefined
+			? Boolean( initialSettings.track_leads )
+			: true
 	);
 	const [ purchaseStatuses, setPurchaseStatuses ] = useState(
 		Array.isArray( initialSettings.purchase_statuses ) &&
@@ -48,6 +54,7 @@ export default function SetupCard( {
 				consent_required: consentRequired,
 				consent_cookie: consentCookie,
 				consent_js_hook: consentJsHook,
+				track_leads: trackLeads,
 				purchase_statuses:
 					purchaseStatuses.length > 0
 						? purchaseStatuses
@@ -77,6 +84,9 @@ export default function SetupCard( {
 			setPixelId( data.pixel_id || '' );
 			setHasSavedToken( Boolean( data.has_access_token ) );
 			setAccessToken( '' );
+			if ( data.track_leads !== undefined ) {
+				setTrackLeads( Boolean( data.track_leads ) );
+			}
 			if ( Array.isArray( data.purchase_statuses ) ) {
 				setPurchaseStatuses( data.purchase_statuses );
 			}
@@ -324,68 +334,111 @@ export default function SetupCard( {
 			<div className="fcapi-block">
 				<div className="fcapi-block-head">
 					<h2 className="fcapi-block-title">
-						Purchase Status Gate &amp; Recovery
+						Lead &amp; Form Tracking (All WordPress Sites)
 					</h2>
 					<p className="fcapi-help">
-						Choose which WooCommerce order statuses fire Purchase
-						events. Unpaid, failed, or unverified orders wait until
-						they transition to an enabled status.
+						Automatically sends deduplicated Meta Lead and
+						CompleteRegistration CAPI events for Contact Form 7,
+						WPForms, Gravity Forms, Fluent Forms, Elementor Forms,
+						standard form submissions, and [data-fcapi-event]
+						triggers.
 					</p>
 				</div>
 
 				<div className="fcapi-grid">
-					{ [
-						{
-							slug: 'processing',
-							label: 'Processing (paid orders — recommended)',
-						},
-						{
-							slug: 'completed',
-							label: 'Completed (fulfilled & recovered off-site orders)',
-						},
-						{
-							slug: 'on-hold',
-							label: 'On-Hold (BACS or unverified Cash on Delivery)',
-						},
-					].map( ( item ) => {
-						const checked = purchaseStatuses.includes( item.slug );
-						const id = `fcapi-status-${ item.slug }`;
-						return (
-							<div
-								key={ item.slug }
-								className="fcapi-field fcapi-field--full"
-							>
-								<label
-									className="fcapi-check-row"
-									htmlFor={ id }
-								>
-									<input
-										id={ id }
-										type="checkbox"
-										checked={ checked }
-										onChange={ ( e ) => {
-											const next = e.target.checked
-												? [
-														...purchaseStatuses,
-														item.slug,
-													]
-												: purchaseStatuses.filter(
-														( s ) => s !== item.slug
-													);
-											setPurchaseStatuses(
-												next.length > 0
-													? next
-													: [ 'processing' ]
-											);
-										} }
-									/>
-									<span>{ item.label }</span>
-								</label>
-							</div>
-						);
-					} ) }
+					<div className="fcapi-field fcapi-field--full">
+						<label
+							className="fcapi-check-row"
+							htmlFor="fcapi-track-leads"
+						>
+							<input
+								id="fcapi-track-leads"
+								type="checkbox"
+								checked={ trackLeads }
+								onChange={ ( e ) =>
+									setTrackLeads( e.target.checked )
+								}
+							/>
+							<span>
+								Track form submissions, Lead clicks, and new
+								account registrations automatically
+							</span>
+						</label>
+					</div>
 				</div>
 			</div>
+
+			{ hasWooCommerce && (
+				<div className="fcapi-block">
+					<div className="fcapi-block-head">
+						<h2 className="fcapi-block-title">
+							Purchase Status Gate &amp; Recovery
+						</h2>
+						<p className="fcapi-help">
+							Choose which WooCommerce order statuses fire
+							Purchase events. Unpaid, failed, or unverified
+							orders wait until they transition to an enabled
+							status.
+						</p>
+					</div>
+
+					<div className="fcapi-grid">
+						{ [
+							{
+								slug: 'processing',
+								label: 'Processing (paid orders — recommended)',
+							},
+							{
+								slug: 'completed',
+								label: 'Completed (fulfilled & recovered off-site orders)',
+							},
+							{
+								slug: 'on-hold',
+								label: 'On-Hold (BACS or unverified Cash on Delivery)',
+							},
+						].map( ( item ) => {
+							const checked = purchaseStatuses.includes(
+								item.slug
+							);
+							const id = `fcapi-status-${ item.slug }`;
+							return (
+								<div
+									key={ item.slug }
+									className="fcapi-field fcapi-field--full"
+								>
+									<label
+										className="fcapi-check-row"
+										htmlFor={ id }
+									>
+										<input
+											id={ id }
+											type="checkbox"
+											checked={ checked }
+											onChange={ ( e ) => {
+												const next = e.target.checked
+													? [
+															...purchaseStatuses,
+															item.slug,
+														]
+													: purchaseStatuses.filter(
+															( s ) =>
+																s !== item.slug
+														);
+												setPurchaseStatuses(
+													next.length > 0
+														? next
+														: [ 'processing' ]
+												);
+											} }
+										/>
+										<span>{ item.label }</span>
+									</label>
+								</div>
+							);
+						} ) }
+					</div>
+				</div>
+			) }
 
 			<div className="fcapi-actions">
 				<button

@@ -19,6 +19,10 @@ class FCAPI_REST {
 		'ViewContent',
 		'AddToCart',
 		'InitiateCheckout',
+		'Lead',
+		'Contact',
+		'CompleteRegistration',
+		'SubmitApplication',
 	);
 
 	/**
@@ -64,6 +68,9 @@ class FCAPI_REST {
 						'consent_js_hook'    => array(
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'track_leads'        => array(
+							'type' => 'boolean',
 						),
 						'purchase_statuses'  => array(
 							'type'  => 'array',
@@ -137,10 +144,10 @@ class FCAPI_REST {
 	}
 
 	/**
-	 * Permission callback for admin endpoints.
+	 * Permission callback for admin endpoints (supports both WooCommerce stores and standalone WP sites).
 	 */
 	public static function can_manage_woocommerce(): bool {
-		return current_user_can( 'manage_woocommerce' );
+		return current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -225,6 +232,10 @@ class FCAPI_REST {
 
 		if ( null !== $request->get_param( 'consent_js_hook' ) ) {
 			$input['consent_js_hook'] = sanitize_text_field( (string) $request->get_param( 'consent_js_hook' ) );
+		}
+
+		if ( null !== $request->get_param( 'track_leads' ) ) {
+			$input['track_leads'] = rest_sanitize_boolean( $request->get_param( 'track_leads' ) );
 		}
 
 		if ( null !== $request->get_param( 'purchase_statuses' ) ) {
@@ -377,11 +388,14 @@ class FCAPI_REST {
 		);
 
 		$counts = array(
-			'PageView'         => 0,
-			'ViewContent'      => 0,
-			'AddToCart'        => 0,
-			'InitiateCheckout' => 0,
-			'Purchase'         => 0,
+			'PageView'             => 0,
+			'ViewContent'          => 0,
+			'AddToCart'            => 0,
+			'InitiateCheckout'     => 0,
+			'Purchase'             => 0,
+			'Lead'                 => 0,
+			'Contact'              => 0,
+			'CompleteRegistration' => 0,
 		);
 
 		if ( is_array( $rows ) ) {

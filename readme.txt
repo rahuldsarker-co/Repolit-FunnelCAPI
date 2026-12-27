@@ -1,6 +1,6 @@
 === FunnelCAPI ===
 Contributors: repolit
-Tags: woocommerce, meta pixel, conversions api, tracking, analytics
+Tags: meta pixel, conversions api, woocommerce, lead tracking, analytics
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -8,15 +8,17 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight BYOK Meta Pixel and Conversions API tracking with deterministic deduplication and 7-day WooCommerce funnel visibility.
+Lightweight BYOK Meta Pixel & Conversions API tracking for any WordPress or WooCommerce site with Lead CAPI & dedup.
 
 == Description ==
 
-FunnelCAPI connects your WooCommerce store directly to your own Meta Pixel and Conversions API (BYOK — Bring Your Own Key) without monthly proxy fees, postmeta bloat, or blocking checkout scripts.
+FunnelCAPI connects your WordPress website or WooCommerce store directly to your own Meta Pixel and Conversions API (BYOK — Bring Your Own Key) without monthly proxy fees, postmeta bloat, or blocking scripts.
 
 = Key Features =
 
-* **Zero Checkout Blocking:** Outbound Meta Conversions API requests run asynchronously via WooCommerce Action Scheduler.
+* **Works on Any WordPress Site (WooCommerce Optional):** Use FunnelCAPI on brand, service, and lead-generation sites via **Settings > FunnelCAPI**, or unlock automatic ecommerce tracking under **WooCommerce > FunnelCAPI**.
+* **WordPress Lead & Form CAPI:** Tracks `Lead`, `Contact`, and `CompleteRegistration` events with browser/server deduplication for Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Elementor Forms, standard form submits, and `[data-fcapi-event]` triggers.
+* **Zero Checkout Blocking:** Outbound Meta Conversions API requests run asynchronously via WooCommerce Action Scheduler when available.
 * **Deterministic Deduplication:** Generates shared UUID `event_id` values for `PageView`, `ViewContent`, `AddToCart`, and `InitiateCheckout`, and uses deterministic `order_{order_id}_{order_key_hash}` IDs for `Purchase` events to prevent duplicate counting on Thank You page reloads.
 * **Order-Status Purchase Gate & Server Recovery:** Controls which WooCommerce order statuses (`processing`, `completed`, optional `on-hold`) trigger `Purchase`, preventing failed or unverified orders from polluting Meta Ads while recovering missed off-site gateway conversions automatically when payment clears.
 * **Encrypted BYOK Credentials:** Stores your Meta Access Token encrypted at rest using `sodium_crypto_secretbox` (with authenticated OpenSSL AES-256-CBC fallback) and supports `FCAPI_PIXEL_ID` / `FCAPI_META_TOKEN` `wp-config.php` constants.
@@ -42,8 +44,8 @@ Uncompiled React/JavaScript source files for the WP Admin interface live inside 
 == Installation ==
 
 1. Upload the `funnel-capi` folder to `/wp-content/plugins/` or install via the WordPress Plugins screen.
-2. Activate the plugin (requires WooCommerce 8.5+ and PHP 8.2+).
-3. Open **WooCommerce > FunnelCAPI**, enter your Meta Pixel ID and CAPI Access Token, and click **Send Test Event**.
+2. Activate the plugin (requires WordPress 6.5+ and PHP 8.2+; WooCommerce 8.5+ is optional).
+3. Open **WooCommerce > FunnelCAPI** (or **Settings > FunnelCAPI** without WooCommerce), enter your Meta Pixel ID and CAPI Access Token, and click **Send Test Event**.
 
 == Frequently Asked Questions ==
 
@@ -57,7 +59,14 @@ No. All events and dispatch logs are stored in two dedicated custom tables (`wp_
 
 = Where can I get engineering support or report an issue? =
 
-Visit [Repolit FunnelCAPI](https://repolit.com/products/funnel-capi) or contact `build@repolit.com`.
+Visit [Repolit FunnelCAPI](https://repolit.com/products/funnel-capi), read the [FunnelCAPI Documentation](https://repolit.com/docs/funnel-capi), or contact `build@repolit.com`.
+
+== Screenshots ==
+
+1. Setup screen inside WooCommerce > FunnelCAPI with encrypted BYOK credentials, order-status Purchase gate, Consent Pause toggle, and Send Test Event (`fbtrace_id`) check.
+2. 7-Day Summary view displaying local event counts from `ViewContent` to `Purchase`.
+3. Dispatch Logs view inspecting recent Meta Conversions API requests, HTTP status codes, and trace IDs.
+4. Free & Pro architecture overview explaining standalone Core functionality and external WordPress hooks.
 
 == Changelog ==
 

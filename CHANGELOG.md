@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - run order purchase hooks at priority 9 using save_meta_data and test WC 11.4 (`84cae32`)
 
 ### Changed
+- add non-WooCommerce standalone WordPress screenshots to WP.org assets and readme (`15e163c`)
 - add official Repolit plugin URIs and build@repolit.com support link (`989b18c`)
 
 ## [1.0.0] - 2026-12-26

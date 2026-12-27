@@ -11,8 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - add WP 7.2 Abilities API, SSRF-safe HTTP, REST args schemas, deactivation cleanup & i18n (`9f8b4a3`)
 - add order-status purchase gate, completed recovery, and customer external_id (`432fb61`)
 ### Fixed
+- align WordPress.org Text Domain and ZIP slug to funnelcapi (`324b2f9`)
 - run order purchase hooks at priority 9 using save_meta_data and test WC 11.4 (`84cae32`)
-
 ### Changed
 - add non-WooCommerce standalone WordPress screenshots to WP.org assets and readme (`15e163c`)
 - add official Repolit plugin URIs and build@repolit.com support link (`989b18c`)

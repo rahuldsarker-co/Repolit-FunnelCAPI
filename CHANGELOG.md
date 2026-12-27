@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- support standalone WordPress sites, lead/form CAPI tracking, and WP.org assets (`be8f75f`)
 - add WP 7.2 Abilities API, SSRF-safe HTTP, REST args schemas, deactivation cleanup & i18n (`9f8b4a3`)
 - add order-status purchase gate, completed recovery, and customer external_id (`432fb61`)
 ### Fixed

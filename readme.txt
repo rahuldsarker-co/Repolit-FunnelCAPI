@@ -63,10 +63,13 @@ Visit [Repolit FunnelCAPI](https://repolit.com/products/funnel-capi), read the [
 
 == Screenshots ==
 
-1. Setup screen inside WooCommerce > FunnelCAPI with encrypted BYOK credentials, order-status Purchase gate, Consent Pause toggle, and Send Test Event (`fbtrace_id`) check.
-2. 7-Day Summary view displaying local event counts from `ViewContent` to `Purchase`.
+1. Setup screen inside WooCommerce > FunnelCAPI with encrypted BYOK credentials, Lead & Form Tracking, order-status Purchase gate, Consent Pause toggle, and Send Test Event (`fbtrace_id`) check.
+2. 7-Day Summary view displaying local event counts from `ViewContent` to `Purchase` (plus `PageView` and `Lead`).
 3. Dispatch Logs view inspecting recent Meta Conversions API requests, HTTP status codes, and trace IDs.
 4. Free & Pro architecture overview explaining standalone Core functionality and external WordPress hooks.
+5. Standalone WordPress Setup (no WooCommerce installed) under Settings > FunnelCAPI showing encrypted BYOK credentials and automatic Lead & Form CAPI tracking.
+6. 7-Day Lead & Site Summary on a non-WooCommerce WordPress website tracking `PageView`, `Lead`, `Contact`, and `CompleteRegistration` events.
+7. Dispatch Logs view on a non-WooCommerce WordPress site showing synced `Lead`, `Contact`, and `CompleteRegistration` Meta CAPI trace IDs.
 
 == Changelog ==
 

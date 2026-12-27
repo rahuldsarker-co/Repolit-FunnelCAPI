@@ -1,6 +1,7 @@
 <?php
 /**
  * Plugin Name:       FunnelCAPI
+ * Plugin URI:        https://repolit.com/products/funnel-capi
  * Description:       Lightweight BYOK Meta Pixel and Conversions API tracking with deterministic deduplication and local funnel visibility for WooCommerce.
  * Version:           1.0.0
  * Requires at least: 6.5
@@ -9,6 +10,7 @@
  * WC requires at least: 8.5
  * WC tested up to:   11.4
  * Author:            Rahul D Sarker
+ * Author URI:        https://repolit.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       funnel-capi

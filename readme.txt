@@ -55,6 +55,10 @@ Yes. Define `FCAPI_PIXEL_ID` and `FCAPI_META_TOKEN` in `wp-config.php`; the admi
 
 No. All events and dispatch logs are stored in two dedicated custom tables (`wp_fcapi_events` and `wp_fcapi_dispatch_log`) and removed cleanly on uninstall.
 
+= Where can I get engineering support or report an issue? =
+
+Visit [Repolit FunnelCAPI](https://repolit.com/products/funnel-capi) or contact `build@repolit.com`.
+
 == Changelog ==
 
 = 1.0.0 =

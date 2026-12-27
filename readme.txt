@@ -18,6 +18,7 @@ FunnelCAPI connects your WooCommerce store directly to your own Meta Pixel and C
 
 * **Zero Checkout Blocking:** Outbound Meta Conversions API requests run asynchronously via WooCommerce Action Scheduler.
 * **Deterministic Deduplication:** Generates shared UUID `event_id` values for `PageView`, `ViewContent`, `AddToCart`, and `InitiateCheckout`, and uses deterministic `order_{order_id}_{order_key_hash}` IDs for `Purchase` events to prevent duplicate counting on Thank You page reloads.
+* **Order-Status Purchase Gate & Server Recovery:** Controls which WooCommerce order statuses (`processing`, `completed`, optional `on-hold`) trigger `Purchase`, preventing failed or unverified orders from polluting Meta Ads while recovering missed off-site gateway conversions automatically when payment clears.
 * **Encrypted BYOK Credentials:** Stores your Meta Access Token encrypted at rest using `sodium_crypto_secretbox` (with authenticated OpenSSL AES-256-CBC fallback) and supports `FCAPI_PIXEL_ID` / `FCAPI_META_TOKEN` `wp-config.php` constants.
 * **HPOS Compatible:** Declares full compatibility with WooCommerce High-Performance Order Storage (`custom_order_tables`).
 * **7-Day Summary & Dispatch Logs:** View raw 7-day funnel counts (`ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`) and the latest 50 CAPI dispatch entries in WP Admin.

@@ -26,12 +26,13 @@ class FCAPI_Settings {
 		}
 
 		$defaults = array(
-			'pixel_id'         => '',
-			'access_token'     => '',
-			'test_event_code'  => '',
-			'consent_required' => false,
-			'consent_cookie'   => '',
-			'consent_js_hook'  => '',
+			'pixel_id'          => '',
+			'access_token'      => '',
+			'test_event_code'   => '',
+			'consent_required'  => false,
+			'consent_cookie'    => '',
+			'consent_js_hook'   => '',
+			'purchase_statuses' => array( 'processing', 'completed' ),
 		);
 
 		$settings = wp_parse_args( $stored, $defaults );
@@ -48,6 +49,7 @@ class FCAPI_Settings {
 			'consent_required'    => (bool) $settings['consent_required'],
 			'consent_cookie'      => sanitize_text_field( (string) $settings['consent_cookie'] ),
 			'consent_js_hook'     => sanitize_text_field( (string) $settings['consent_js_hook'] ),
+			'purchase_statuses'   => self::sanitize_purchase_statuses( $settings['purchase_statuses'] ),
 			'pixel_id_locked'     => $pixel_locked,
 			'access_token_locked' => $token_locked,
 		);
@@ -92,17 +94,44 @@ class FCAPI_Settings {
 		}
 
 		$to_store = array(
-			'pixel_id'         => isset( $input['pixel_id'] ) ? sanitize_text_field( (string) $input['pixel_id'] ) : sanitize_text_field( (string) ( $existing['pixel_id'] ?? '' ) ),
-			'access_token'     => $encrypted_token,
-			'test_event_code'  => isset( $input['test_event_code'] ) ? sanitize_text_field( (string) $input['test_event_code'] ) : sanitize_text_field( (string) ( $existing['test_event_code'] ?? '' ) ),
-			'consent_required' => array_key_exists( 'consent_required', $input ) ? (bool) $input['consent_required'] : (bool) ( $existing['consent_required'] ?? false ),
-			'consent_cookie'   => isset( $input['consent_cookie'] ) ? sanitize_text_field( (string) $input['consent_cookie'] ) : sanitize_text_field( (string) ( $existing['consent_cookie'] ?? '' ) ),
-			'consent_js_hook'  => isset( $input['consent_js_hook'] ) ? sanitize_text_field( (string) $input['consent_js_hook'] ) : sanitize_text_field( (string) ( $existing['consent_js_hook'] ?? '' ) ),
+			'pixel_id'          => isset( $input['pixel_id'] ) ? sanitize_text_field( (string) $input['pixel_id'] ) : sanitize_text_field( (string) ( $existing['pixel_id'] ?? '' ) ),
+			'access_token'      => $encrypted_token,
+			'test_event_code'   => isset( $input['test_event_code'] ) ? sanitize_text_field( (string) $input['test_event_code'] ) : sanitize_text_field( (string) ( $existing['test_event_code'] ?? '' ) ),
+			'consent_required'  => array_key_exists( 'consent_required', $input ) ? (bool) $input['consent_required'] : (bool) ( $existing['consent_required'] ?? false ),
+			'consent_cookie'    => isset( $input['consent_cookie'] ) ? sanitize_text_field( (string) $input['consent_cookie'] ) : sanitize_text_field( (string) ( $existing['consent_cookie'] ?? '' ) ),
+			'consent_js_hook'   => isset( $input['consent_js_hook'] ) ? sanitize_text_field( (string) $input['consent_js_hook'] ) : sanitize_text_field( (string) ( $existing['consent_js_hook'] ?? '' ) ),
+			'purchase_statuses' => array_key_exists( 'purchase_statuses', $input ) ? self::sanitize_purchase_statuses( $input['purchase_statuses'] ) : self::sanitize_purchase_statuses( $existing['purchase_statuses'] ?? array( 'processing', 'completed' ) ),
 		);
 
 		update_option( self::OPTION_NAME, $to_store, false );
 
 		return self::get_all();
+	}
+
+	/**
+	 * Sanitizes allowed WooCommerce order statuses that trigger Purchase tracking.
+	 *
+	 * @param mixed $raw Raw status list.
+	 * @return array<int, string>
+	 */
+	public static function sanitize_purchase_statuses( mixed $raw ): array {
+		$allowed = array( 'processing', 'completed', 'on-hold' );
+		if ( ! is_array( $raw ) ) {
+			return array( 'processing', 'completed' );
+		}
+
+		$clean = array();
+		foreach ( $raw as $status ) {
+			if ( ! is_scalar( $status ) ) {
+				continue;
+			}
+			$slug = strtolower( trim( str_replace( 'wc-', '', (string) $status ) ) );
+			if ( in_array( $slug, $allowed, true ) && ! in_array( $slug, $clean, true ) ) {
+				$clean[] = $slug;
+			}
+		}
+
+		return ! empty( $clean ) ? $clean : array( 'processing', 'completed' );
 	}
 
 	/**

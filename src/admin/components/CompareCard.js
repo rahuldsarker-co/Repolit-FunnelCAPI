@@ -12,6 +12,12 @@ const FEATURES = [
 		pro: 'Included',
 	},
 	{
+		name: 'Order-Status Gate & Recovery',
+		detail: 'Filter unpaid/failed/COD orders and recover delayed gateway payments',
+		free: 'Included',
+		pro: 'Included',
+	},
+	{
 		name: 'Async Queue & Encrypted BYOK',
 		detail: 'Action Scheduler dispatch, salted storage & wp-config overrides',
 		free: 'Included',

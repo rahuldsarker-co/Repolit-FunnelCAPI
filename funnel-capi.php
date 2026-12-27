@@ -57,6 +57,7 @@ add_action(
 		add_action( 'woocommerce_thankyou', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
 		add_action( 'woocommerce_payment_complete', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
 		add_action( 'woocommerce_order_status_processing', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
+		add_action( 'woocommerce_order_status_completed', array( 'FCAPI_Orders', 'handle_order_hook' ), 10, 1 );
 		add_action( 'rest_api_init', array( 'FCAPI_REST', 'register_routes' ) );
 
 		add_action(

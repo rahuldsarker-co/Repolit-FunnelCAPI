@@ -28,6 +28,62 @@ class FCAPI_Orders {
 	}
 
 	/**
+	 * Returns WooCommerce order statuses allowed to trigger Purchase tracking.
+	 *
+	 * @param mixed $order Optional WC_Order instance.
+	 * @return array<int, string>
+	 */
+	public static function get_allowed_purchase_statuses( mixed $order = null ): array {
+		$settings = FCAPI_Settings::get_all();
+		$statuses = is_array( $settings['purchase_statuses'] ?? null )
+			? $settings['purchase_statuses']
+			: array( 'processing', 'completed' );
+
+		/**
+		 * Filters the WooCommerce order statuses that trigger Purchase tracking.
+		 *
+		 * @param array<int, string> $statuses Allowed status slugs (without wc- prefix).
+		 * @param mixed              $order    Optional WC_Order instance.
+		 */
+		$filtered = apply_filters( 'fcapi_order_purchase_statuses', $statuses, $order );
+		if ( ! is_array( $filtered ) || empty( $filtered ) ) {
+			return array( 'processing', 'completed' );
+		}
+
+		$clean = array();
+		foreach ( $filtered as $status ) {
+			if ( is_scalar( $status ) ) {
+				$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', str_replace( 'wc-', '', strtolower( trim( (string) $status ) ) ) );
+				if ( '' !== $slug && ! in_array( $slug, $clean, true ) ) {
+					$clean[] = $slug;
+				}
+			}
+		}
+
+		return ! empty( $clean ) ? $clean : array( 'processing', 'completed' );
+	}
+
+	/**
+	 * Checks whether an order matches configured Purchase trigger statuses.
+	 *
+	 * @param mixed $order WC_Order-compatible object.
+	 */
+	public static function is_order_eligible_for_purchase( mixed $order ): bool {
+		if ( ! $order || ! is_object( $order ) ) {
+			return false;
+		}
+
+		if ( method_exists( $order, 'has_status' ) ) {
+			if ( $order->has_status( array( 'failed', 'cancelled', 'refunded', 'trash' ) ) ) {
+				return false;
+			}
+			return (bool) $order->has_status( self::get_allowed_purchase_statuses( $order ) );
+		}
+
+		return true;
+	}
+
+	/**
 	 * WooCommerce hook callback receiving an order ID.
 	 */
 	public static function handle_order_hook( int $order_id ): void {
@@ -36,7 +92,7 @@ class FCAPI_Orders {
 		}
 
 		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
+		if ( ! $order || ! self::is_order_eligible_for_purchase( $order ) ) {
 			return;
 		}
 
@@ -53,6 +109,10 @@ class FCAPI_Orders {
 		global $wpdb;
 
 		if ( ! $order || ! is_object( $order ) ) {
+			return false;
+		}
+
+		if ( method_exists( $order, 'has_status' ) && $order->has_status( array( 'failed', 'cancelled', 'refunded', 'trash' ) ) ) {
 			return false;
 		}
 
@@ -112,6 +172,8 @@ class FCAPI_Orders {
 			}
 		}
 
+		$customer_id = method_exists( $order, 'get_customer_id' ) ? (int) $order->get_customer_id() : 0;
+
 		$event_data = array(
 			'event_name'       => 'Purchase',
 			'event_id'         => $event_id,
@@ -125,6 +187,7 @@ class FCAPI_Orders {
 				'st'                => (string) $order->get_billing_state(),
 				'zp'                => (string) $order->get_billing_postcode(),
 				'country'           => (string) $order->get_billing_country(),
+				'external_id'       => $customer_id > 0 ? (string) $customer_id : '',
 				'client_ip_address' => FCAPI_Attribution::get_client_ip(),
 				'client_user_agent' => FCAPI_Attribution::get_user_agent(),
 				'fbc'               => FCAPI_Attribution::get_fbc(),
@@ -155,7 +218,7 @@ class FCAPI_Orders {
 		}
 
 		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
+		if ( ! $order || ! self::is_order_eligible_for_purchase( $order ) ) {
 			return null;
 		}
 

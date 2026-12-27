@@ -174,6 +174,10 @@ class FCAPI_REST {
 			$input['consent_js_hook'] = sanitize_text_field( (string) $request->get_param( 'consent_js_hook' ) );
 		}
 
+		if ( null !== $request->get_param( 'purchase_statuses' ) ) {
+			$input['purchase_statuses'] = FCAPI_Settings::sanitize_purchase_statuses( $request->get_param( 'purchase_statuses' ) );
+		}
+
 		FCAPI_Settings::save( $input );
 
 		return new WP_REST_Response( FCAPI_Settings::get_public(), 200 );

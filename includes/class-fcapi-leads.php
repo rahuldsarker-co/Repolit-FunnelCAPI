@@ -222,6 +222,14 @@ class FCAPI_Leads {
 			? 'fcapi_' . substr( hash_hmac( 'sha256', $seed_id, wp_salt( 'auth' ) ), 0, 20 )
 			: 'fcapi_' . $source . '_' . bin2hex( random_bytes( 8 ) );
 
+		// The browser Pixel's event ID for this submission, so Meta counts it once.
+		if ( 'Lead' === $event_name && isset( $_COOKIE['fcapi_lead_eid'] ) ) {
+			$browser_id = sanitize_text_field( wp_unslash( $_COOKIE['fcapi_lead_eid'] ) );
+			if ( preg_match( '/^[A-Za-z0-9_-]{8,64}$/', $browser_id ) ) {
+				$event_id = $browser_id;
+			}
+		}
+
 		$table = $wpdb->prefix . 'fcapi_events';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom FunnelCAPI events table.

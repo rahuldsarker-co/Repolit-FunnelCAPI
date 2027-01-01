@@ -216,28 +216,46 @@
 	} );
 
 	if ( cfg.trackLeads ) {
-		document.addEventListener( 'submit', function ( e ) {
-			const f = e.target;
-			if ( ! f || f.tagName !== 'FORM' ) {
-				return;
-			}
-			if (
-				f.getAttribute( 'role' ) === 'search' ||
-				/search|login|comment|checkout|cart/i.test(
-					( f.id || '' ) + ' ' + ( f.className || '' )
-				)
-			) {
-				return;
-			}
-			const label =
-				f.getAttribute( 'aria-label' ) ||
-				f.getAttribute( 'name' ) ||
-				f.id ||
-				'WordPress Form';
-			track( 'Lead', {
-				content_name: String( label ).slice( 0, 64 ),
-			} );
-		} );
+		document.addEventListener(
+			'submit',
+			function ( e ) {
+				const f = e.target;
+				if ( ! f || f.tagName !== 'FORM' ) {
+					return;
+				}
+				if (
+					f.getAttribute( 'role' ) === 'search' ||
+					/search|login|comment|checkout|cart/i.test(
+						( f.id || '' ) + ' ' + ( f.className || '' )
+					)
+				) {
+					return;
+				}
+				const label =
+					f.getAttribute( 'aria-label' ) ||
+					f.getAttribute( 'name' ) ||
+					f.id ||
+					'WordPress Form';
+				const data = { content_name: String( label ).slice( 0, 64 ) };
+				// These forms also send the Lead from PHP, so fire only the Pixel
+				// here and hand its event ID to the server hook to deduplicate.
+				if (
+					f.matches(
+						'.wpcf7-form,.wpforms-form,.frm-fluent-form,.elementor-form,[id^="gform_"]'
+					)
+				) {
+					const eventId = uuid();
+					document.cookie =
+						'fcapi_lead_eid=' +
+						eventId +
+						';path=/;max-age=60;SameSite=Lax';
+					track( 'Lead', data, eventId );
+					return;
+				}
+				track( 'Lead', data );
+			},
+			true
+		);
 	}
 
 	if ( window.fetch ) {

@@ -125,9 +125,11 @@ class FCAPI_CAPI {
 			);
 
 			$log_id = (int) $wpdb->insert_id;
-			$args   = array(
+			// Queue arguments are stored in plain text, so the token stays out of
+			// them and is read from settings when the job runs.
+			$args = array(
 				'log_id'      => $log_id,
-				'destination' => $destination,
+				'destination' => array_diff_key( $destination, array( 'access_token' => '' ) ),
 				'event'       => $event_payload,
 			);
 
@@ -152,6 +154,10 @@ class FCAPI_CAPI {
 	 */
 	public static function handle_async_dispatch( int $log_id, array $destination, array $event ): void {
 		global $wpdb;
+
+		if ( empty( $destination['access_token'] ) ) {
+			$destination['access_token'] = self::get_access_token( (string) ( $destination['pixel_id'] ?? '' ) );
+		}
 
 		$result   = self::send_to_meta( $destination, $event );
 		$status   = ( $result['http_code'] >= 200 && $result['http_code'] < 300 ) ? 'sent' : 'failed';
@@ -184,6 +190,25 @@ class FCAPI_CAPI {
 		 * @param array<string, mixed> $response   Parsed HTTP response summary.
 		 */
 		do_action( 'fcapi_after_event_dispatched', $event_id, $name, $result['payload'], $result );
+	}
+
+	/**
+	 * Returns the configured access token for a pixel, or an empty string.
+	 *
+	 * @param string $pixel_id Meta Pixel ID.
+	 */
+	private static function get_access_token( string $pixel_id ): string {
+		$settings = FCAPI_Settings::get_all();
+		$token    = $pixel_id === $settings['pixel_id'] ? $settings['access_token'] : '';
+
+		/**
+		 * Filters the access token used to dispatch a queued event. Anything that adds
+		 * destinations through fcapi_event_destinations must supply their tokens here.
+		 *
+		 * @param string $token    Token from the core settings, or empty.
+		 * @param string $pixel_id Destination Pixel ID.
+		 */
+		return (string) apply_filters( 'fcapi_destination_access_token', $token, $pixel_id );
 	}
 
 	/**
